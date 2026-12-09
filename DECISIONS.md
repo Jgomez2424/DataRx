@@ -11,5 +11,34 @@
 **Rejected:** Package-by-layer.
 
 
-## 3. Phone 
+## 3. ID has no setter
+Why: ID has no setter because the id is the patient records permanent identity. 
+MySQL assigns it once, when the patient is first saved. If the code had the ability to change the ID, someone in the future
+could accidentally point the ID in the system for the patient to another patients profile or even worse possibly override information resulting in lost information.
+
+## 4. EnumType instead of default
+Why: The reason for this is to prevent someone in the future from accidentally adding a value to the Gender enum in the java code at START and messing up the gender enum.
+The default Enumtype ordinal would store the enum value as a position number in the list, 
+so it would be 0, 1 corresponding to male and female. If someone were to add a value like unknown for example to the start 
+there wouldnt be anything to catch that so the meaning of those numbers would change. So even though the data hasnt been changed each row would which would be disatorous. 
+
+## 5. IDs being Long and not long (Patient Repository Interface)
+/*
+The methods are inherited from Jpa repository and Spring data generates the implementation at startup.
+The Patient and Long just tell the program which table and which ID type
+ALSO!!: The reason why long and not integer is because of the size. Long being 9.2 quintillion and integer being 2.1billion
+NOTE:
+A brand new patient has id == null until MySQL assigns one, and hibernate checks exactly that to decide if save should insert a new row
+or to just update and existing row.
+If it was primitive long than it would default to 0.
+Sequential IDs can be guessed so the accesss is protected by staff logins and other roles instead. 
+
+THE MAIN ALTERNATIVE IS:
+Its UUID.
+Pros: they can be generated anywhere without asking the database (useful when microservices create records independently),
+and they can't be guessed.
+Cons: bigger, harder for humans to read, and slower as an index at large scale.
+
+
+*/
 
