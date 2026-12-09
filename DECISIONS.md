@@ -15,6 +15,7 @@
 Why: ID has no setter because the id is the patient records permanent identity. 
 MySQL assigns it once, when the patient is first saved. If the code had the ability to change the ID, someone in the future
 could accidentally point the ID in the system for the patient to another patients profile or even worse possibly override information resulting in lost information.
+Also the no setter protects the API 
 
 ## 4. EnumType instead of default
 Why: The reason for this is to prevent someone in the future from accidentally adding a value to the Gender enum in the java code at START and messing up the gender enum.
