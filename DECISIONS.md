@@ -15,7 +15,8 @@
 Why: ID has no setter because the id is the patient records permanent identity. 
 MySQL assigns it once, when the patient is first saved. If the code had the ability to change the ID, someone in the future
 could accidentally point the ID in the system for the patient to another patients profile or even worse possibly override information resulting in lost information.
-Also the no setter protects the API 
+Also doing no setter protects the API from a client sending an id in a POST body, without it a client could overwrite
+another patients record. 
 
 ## 4. EnumType instead of default
 Why: The reason for this is to prevent someone in the future from accidentally adding a value to the Gender enum in the java code at START and messing up the gender enum.
@@ -43,3 +44,21 @@ Cons: bigger, harder for humans to read, and slower as an index at large scale.
 
 */
 
+## 6. findById returns ResponseEntity
+
+The findByID returns response entity instead of just patient because, 
+if it were to be just patient we would get a 200 ok status code or a 500 crash when the patient doesn't exist, 
+we want to be able to control the status code that gets sent to the user so a missing patient would get a 404 status code instead.
+
+
+## 7.Validate request bodies with @Valid
+
+When someone sends invalid patient data e.g a 9 digit phone number the status code that they get is 400 Bad request and the 
+create patient method never runs because spring immediately rejects with a 400 status code 
+and the client has to send in a new request
+
+## 8. Constructor injection for the repository
+
+The controller gets its repository through the constructor instead of creating a new one because, 
+spring builds the controller and passes in the repository it generated, 
+because I cant instantiate an interface myself and it lets a test pass in a fake repository instead.
