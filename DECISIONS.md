@@ -15,8 +15,6 @@
 Why: ID has no setter because the id is the patient records permanent identity. 
 MySQL assigns it once, when the patient is first saved. If the code had the ability to change the ID, someone in the future
 could accidentally point the ID in the system for the patient to another patients profile or even worse possibly override information resulting in lost information.
-Also doing no setter protects the API from a client sending an id in a POST body, without it a client could overwrite
-another patients record. 
 
 ## 4. EnumType instead of default
 Why: The reason for this is to prevent someone in the future from accidentally adding a value to the Gender enum in the java code at START and messing up the gender enum.
@@ -62,3 +60,11 @@ and the client has to send in a new request
 The controller gets its repository through the constructor instead of creating a new one because, 
 spring builds the controller and passes in the repository it generated, 
 because I cant instantiate an interface myself and it lets a test pass in a fake repository instead.
+
+## 9. Request DTO for creating patients
+
+Patient Request ignores id because it has no id to put it anywhere. the toPatient method builds a new patient with the id by default being null. So save() always will insert a new row into the MySQL database and assigns the next ID.
+
+It lives in the record because, it makes the controller only focus onto http requests. If i add a field to patient request later the code would be right there and not in a different file. So any other code that needs to call the patient will call the same method and not the constructor.
+
+For the database schema, the ddl- auto reads @not null and @not blank so if they were to be removed mysql would allow nulls. It also adds extra security because when a patient is created, with a wrong field like no last name the entity annotations would stop it from being saved.
