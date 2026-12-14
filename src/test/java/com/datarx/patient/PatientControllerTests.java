@@ -11,6 +11,7 @@ import java.util.Optional;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PatientController.class)
@@ -29,12 +30,15 @@ public class PatientControllerTests {
     }
 
     @Test
-    void findById_returns200_whenPatientExists() throws Exception {
+    void findById_returnsPatient_whenPatientExists() throws Exception {
         Patient patient = new Patient("Ana", "Lopez", null, LocalDate.of(1990, 5, 14), null, Gender.FEMALE, "9731234567", null, null, null, null);
-
-
         when(patientRepository.findById(99L)).thenReturn(Optional.of(patient));
-        mockMvc.perform(get("/patients/99")).andExpect(status().isOk());
+        mockMvc.perform(get("/patients/99")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.firstName").value("Ana"))
+                .andExpect(jsonPath("$.lastName").value("Lopez"))
+                .andExpect(jsonPath("$.gender").value("FEMALE"))
+                .andExpect(jsonPath("$.dateOfBirth").value("1990-05-14"));
     }
+
 
 }
