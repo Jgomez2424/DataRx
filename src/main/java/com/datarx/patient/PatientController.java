@@ -41,9 +41,9 @@ public class PatientController {
     }
 
     @PostMapping
-    public ResponseEntity<Patient> createPatient(@Valid @RequestBody Patient patient) {
+    public ResponseEntity<Patient> createPatient(@Valid @RequestBody PatientRequest request) {
         //variable savedPatient containing that saved patient that was inputting from user input
-        Patient savedPatient = patientRepository.save(patient);
+        Patient savedPatient = patientRepository.save(request.toPatient());
         //returning the http status
         return ResponseEntity.status(HttpStatus.CREATED).body(savedPatient);
     }
