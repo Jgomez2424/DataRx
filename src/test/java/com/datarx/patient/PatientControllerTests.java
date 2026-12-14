@@ -5,10 +5,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PatientController.class)
@@ -24,9 +26,15 @@ public class PatientControllerTests {
     void findById_returns404_whenPatientDoesNotExist() throws Exception {
         when(patientRepository.findById(99L)).thenReturn(Optional.empty());
         mockMvc.perform(get("/patients/99")).andExpect(status().isNotFound());
-
-
-
-
     }
+
+    @Test
+    void findById_returns200_whenPatientExists() throws Exception {
+        Patient patient = new Patient("Ana", "Lopez", null, LocalDate.of(1990, 5, 14), null, Gender.FEMALE, "9731234567", null, null, null, null);
+
+
+        when(patientRepository.findById(99L)).thenReturn(Optional.of(patient));
+        mockMvc.perform(get("/patients/99")).andExpect(status().isOk());
+    }
+
 }
