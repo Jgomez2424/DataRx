@@ -10,7 +10,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import static org.mockito.Mockito.verify;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -68,6 +70,26 @@ public class PatientControllerTests {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.firstName").value("Ana"));
     }
+    @Test
+    void createPatient_returns400AndDoesNotSave_whenPhoneIsInvalid() throws Exception{
+        String json = """
+            {
+              "firstName": "Ana",
+              "lastName": "Lopez",
+              "dateOfBirth": "1990-05-14",
+              "gender": "FEMALE",
+              "phoneNumber": "973123"
+            }
+            """;
+
+        // Act + Assert
+        mockMvc.perform(post("/patients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest());
+        verify(patientRepository, never()).save(any(Patient.class));
+    }
+
 
 
 
