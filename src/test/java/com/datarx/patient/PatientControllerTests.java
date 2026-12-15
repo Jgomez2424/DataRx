@@ -1,6 +1,7 @@
 package com.datarx.patient;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -10,12 +11,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDate;
 import java.util.Optional;
 
-import static org.mockito.Mockito.verify;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -88,6 +90,36 @@ public class PatientControllerTests {
                         .content(json))
                 .andExpect(status().isBadRequest());
         verify(patientRepository, never()).save(any(Patient.class));
+    }
+    @Test
+    void createPatient_ignoresClientSuppliedId() throws Exception {
+        // Arrange: save() needs to return something so the controller can build its 201 response
+        Patient patient = new Patient("Ana", "Lopez", null, LocalDate.of(1990, 5, 14), null,
+                Gender.FEMALE, "9731234567", null, null, null, null);
+        when(patientRepository.save(any(Patient.class))).thenReturn(patient);
+
+        // The attack: a valid patient plus an id the client should not be able to set
+        String json = """
+            {
+              "id": 1,
+              "firstName": "Maria",
+              "lastName": "Rivera",
+              "dateOfBirth": "1985-04-12",
+              "gender": "FEMALE",
+              "phoneNumber": "9735550199"
+            }
+            """;
+
+        mockMvc.perform(post("/patients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated());
+
+        // Regression test for the mass-assignment bug: grab the Patient passed to save() and check its id
+        ArgumentCaptor<Patient> captor = ArgumentCaptor.forClass(Patient.class);
+
+        verify(patientRepository).save(captor.capture());
+        assertThat(captor.getValue().getId()).isNull();
     }
 
 
