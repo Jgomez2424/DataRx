@@ -88,7 +88,8 @@ public class PatientControllerTests {
         mockMvc.perform(post("/patients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.phoneNumber").value("Phone number must be 10 digits"));
         verify(patientRepository, never()).save(any(Patient.class));
     }
     @Test
