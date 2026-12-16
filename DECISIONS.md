@@ -67,4 +67,15 @@ Patient Request ignores id because it has no id to put it anywhere. the toPatien
 
 It lives in the record because, it makes the controller only focus onto http requests. If i add a field to patient request later the code would be right there and not in a different file. So any other code that needs to call the patient will call the same method and not the constructor.
 
+
 For the database schema, the ddl- auto reads @not null and @not blank so if they were to be removed mysql would allow nulls. It also adds extra security because when a patient is created, with a wrong field like no last name the entity annotations would stop it from being saved.
+
+## 10. Global error handler for validation errors
+
+RestControllerAdvice handles all of the errors for every controller while a try/catch would handle errors only for the methods.
+putIfAbsent only adds an entry if the field dosent have a message yet, the client would get 1 clear message for every field. An empty phone "" fails both @NotBlank and @Pattern. With put, the second message would overwrite the first.
+Its better to send your own messages so that the user of the software knows what they did wrong and also to make it so that there isnt information leakage that could potentially help a hacker map the system.
+
+
+
+
